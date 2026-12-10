@@ -10,10 +10,11 @@ RUN apk add --no-cache postgresql-libs \
  && apk add --no-cache curl
 
 # Copy dependency files
-COPY pyproject.toml uv.lock* ./
+COPY pyproject.toml uv.lock ./
 
 # Install Python dependencies with uv to system
-RUN uv pip install --system --no-cache -r pyproject.toml
+RUN uv export --frozen --no-dev --no-emit-project -o requirements.lock.txt \
+ && uv pip install --system --no-cache -r requirements.lock.txt
 
 # Clean up build dependencies
 RUN apk --purge del .build-deps

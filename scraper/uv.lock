@@ -347,7 +347,7 @@ requires-dist = [
     { name = "peewee", specifier = "~=4.0.1" },
     { name = "psycopg2", specifier = "~=2.9.10" },
     { name = "pytz", specifier = "~=2026.1" },
-    { name = "scrapy", specifier = ">=2.14.1,<2.17.0" },
+    { name = "scrapy", specifier = ">=2.14.1,<2.16.0" },
     { name = "twisted", specifier = ">=25.5,<27.0" },
 ]
 

@@ -10,10 +10,11 @@ RUN apk update \
 WORKDIR /
 
 # Copy dependency files
-COPY pyproject.toml uv.lock* ./
+COPY pyproject.toml uv.lock ./
 
 # Install Python dependencies with uv
-RUN uv pip install --system --no-cache -r pyproject.toml
+RUN uv export --frozen --no-dev --no-emit-project -o requirements.lock.txt \
+ && uv pip install --system --no-cache -r requirements.lock.txt
 
 # copy app
 COPY sessionnet /scraper/sessionnet

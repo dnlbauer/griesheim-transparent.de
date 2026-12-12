@@ -125,7 +125,9 @@ class PsqlExportPipeline:
 
     def process_item(self, item, spider):
         if isinstance(item, OrganizationItem):
-            self.process_organization(item, spider)
+            # roll back on error, otherwise every later query in this run fails
+            with self.db.atomic():
+                self.process_organization(item, spider)
         elif isinstance(item, MeetingItem):
             self.process_meeting(item, spider)
         elif isinstance(item, ConsultationItem):
@@ -294,8 +296,6 @@ class PsqlExportPipeline:
         spider.crawler.stats.inc_value("db.documents_upserted", spider=spider)
 
     def process_organization(self, item, spider):
-        self.db.begin()
-
         organization_id = None
         if item.get("title") is not None:
             exists = self.Organization.select().where(
@@ -305,7 +305,7 @@ class PsqlExportPipeline:
             if not exists:
                 spider.logger.info(f"Upserting organization {item.get('title')} ({item.get('id')})")
 
-                if item.get("organization_id") is None:
+                if item.get("id") is None:
                     conflict = self.Organization.name
                 else:
                     conflict = self.Organization.organization_id
@@ -332,8 +332,6 @@ class PsqlExportPipeline:
 
         for person in item.get("persons"):
             self.process_person(spider, person, item, organization_id)
-
-        self.db.commit()
 
     def process_person(self, spider, person, item, organization_id=None):
         exists = self.Person.select().where(
